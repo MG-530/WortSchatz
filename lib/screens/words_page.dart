@@ -44,17 +44,20 @@ class _WordsState extends State<WordsPage> {
     _init();
   }
 
-  /// Restore last session's filters (they persist until the app is
-  /// closed and beyond — SharedPreferences survives restarts too).
+  /// Restore the last session's filters. The search text is
+  /// deliberately not restored — it is history and must start empty
+  /// after the app is fully closed and reopened. While the app stays
+  /// alive (including background/resume) the field keeps its text
+  /// because this page keeps its state.
   Future<void> _init() async {
     final p = await SharedPreferences.getInstance();
+    // Drop a query saved by older builds so it cannot come back.
+    await p.remove('wordsQuery');
     if (!mounted) return;
     setState(() {
       level = p.getString('wordsLevel') ?? 'all';
       lesson = p.getInt('wordsLesson') ?? 0;
       wordType = p.getString('wordsType') ?? 'all';
-      q = p.getString('wordsQuery') ?? '';
-      searchCtl.text = q;
     });
     load();
   }
@@ -64,7 +67,6 @@ class _WordsState extends State<WordsPage> {
     await p.setString('wordsLevel', level);
     await p.setInt('wordsLesson', lesson);
     await p.setString('wordsType', wordType);
-    await p.setString('wordsQuery', q);
   }
 
   @override

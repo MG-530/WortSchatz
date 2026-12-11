@@ -27,8 +27,9 @@ class _HomeState extends State<Home> {
   int _dashSeed = 0, _lessSeed = 0, _revSeed = 0;
   // Tabs are rebuilt (fresh key) whenever selected, so DB changes made
   // elsewhere (add/reset/grading in another tab or Settings) are always
-  // visible — no stale box counts. WordsPage keeps its state to preserve
-  // the search query (it shows no box data).
+  // visible — no stale box counts. WordsPage keeps its state so the
+  // filters and current search text survive tab switches (it shows no
+  // box data; the search text itself is not persisted across restarts).
   List<Widget> get pages => [
         Dashboard(key: ValueKey('dash$_dashSeed')),
         LessonsPage(key: ValueKey('les$_lessSeed')),
