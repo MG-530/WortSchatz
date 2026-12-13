@@ -54,9 +54,9 @@ class _ReviewState extends State<ReviewPage> {
   int get dueEnrolledCount => all.where(dueEnrolled).length;
   bool get hasDue => dueEnrolledCount > 0;
 
-  /// Max words per "review all" session — reviewing hundreds of due
-  /// words at once is neither usable nor useful for retention.
-  static const int maxReviewAll = 30;
+  /// Review sessions always cover the full remaining pool. The shuffle
+  /// switch randomizes all of it, so a session is never silently
+  /// limited to the first N words.
 
   String _sheetTitle(int b) => b == -2
       ? 'مرور سخت‌ها'
@@ -84,21 +84,20 @@ class _ReviewState extends State<ReviewPage> {
   }
 
   void choose(int b) {
-    // b < 0: "review ready" — enrolled due words only, capped.
-    // b == 0: new-words review — box 0 entry words, capped.
+    // b < 0: "review ready" — every enrolled due word.
+    // b == 0: new-words review — every box 0 entry word.
     // b >= 1: single-box review with a "later" pile.
     final List<Word> readyWords;
     final List<Word> later;
     if (b == -2) {
-      // Difficult words (any box) that are due, capped.
-      readyWords =
-          all.where((w) => w.starred && due(w)).take(maxReviewAll).toList();
+      // Difficult words (any box) that are due.
+      readyWords = all.where((w) => w.starred && due(w)).toList();
       later = const [];
     } else if (b < 0) {
-      readyWords = all.where(dueEnrolled).take(maxReviewAll).toList();
+      readyWords = all.where(dueEnrolled).toList();
       later = const [];
     } else if (b == 0) {
-      readyWords = all.where((w) => w.box == 0).take(maxReviewAll).toList();
+      readyWords = all.where((w) => w.box == 0).toList();
       later = const [];
     } else {
       final selected = all.where((w) => w.box == b).toList();
@@ -131,13 +130,6 @@ class _ReviewState extends State<ReviewPage> {
                       child: Text(_sheetTitle(b),
                           style: const TextStyle(
                               fontSize: 20, fontWeight: FontWeight.bold))),
-                  if (b == -1 && dueEnrolledCount > readyWords.length)
-                    Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                            '$dueEnrolledCount واژه آماده است؛ این نوبت ${readyWords.length} تای اول مرور می‌شود',
-                            style: const TextStyle(
-                                fontSize: 13, color: Colors.grey))),
                   SwitchListTile(
                       title: const Text('جهت معکوس (فارسی ← آلمانی)'),
                       subtitle: const Text('سؤال فارسی، جواب آلمانی'),
