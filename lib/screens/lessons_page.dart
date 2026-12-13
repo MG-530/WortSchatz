@@ -103,6 +103,47 @@ class _LessonsState extends State<LessonsPage> {
     }
   }
 
+  /// Remove a lesson's unreviewed words from the Leitner. Only box 0
+  /// (added but never graded) is touched — anything with real progress
+  /// in boxes 1..5 stays exactly as it is.
+  Future<void> removeUnreviewed(int l) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final fresh = await VocabularyDb.instance.all(level: level);
+    final ids = fresh
+        .where((x) => x.lessons.contains(l) && x.box == 0)
+        .map((x) => x.id)
+        .toList();
+    if (ids.isEmpty) {
+      messenger.showSnackBar(
+          const SnackBar(content: Text('واژه‌ای در باکس صفر این درس نیست')));
+      return;
+    }
+    final code = Word.lessonCode(level, l);
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+        context: context,
+        builder: (d) => AlertDialog(
+                title: Text('حذف مرورنشده‌های درس $code'),
+                content: Text(
+                    '${ids.length} واژه که هنوز مرور نشده‌اند از لایتنر خارج می‌شوند. '
+                    'واژه‌های مرورشده (باکس ۱ تا ۵) دست نمی‌خورند. ادامه می‌دهید؟'),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(d, false),
+                      child: const Text('انصراف')),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(d, true),
+                      child: const Text('حذف'))
+                ]));
+    if (ok != true) return;
+    await VocabularyDb.instance.unenrollNew(ids);
+    if (mounted) {
+      messenger.showSnackBar(
+          SnackBar(content: Text('${ids.length} واژه از لایتنر خارج شد')));
+      load();
+    }
+  }
+
   List<int> get lessonNumbers {
     final set = <int>{};
     for (final x in w) {
@@ -200,8 +241,17 @@ class _LessonsState extends State<LessonsPage> {
                           MaterialPageRoute(
                               builder: (_) =>
                                   ArticleQuizPage(level: level, lesson: l)))),
-                  CircleAvatar(
-                      child: Text(code, style: const TextStyle(fontSize: 12)))
+                  PopupMenuButton<String>(
+                      tooltip: 'گزینه‌های درس',
+                      icon: const Icon(Icons.more_vert),
+                      onSelected: (v) {
+                        if (v == 'remove') removeUnreviewed(l);
+                      },
+                      itemBuilder: (_) => [
+                            const PopupMenuItem(
+                                value: 'remove',
+                                child: Text('حذف مرورنشده‌های این درس')),
+                          ]),
                 ]),
                 onTap: () => Navigator.push(
                         context,

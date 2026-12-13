@@ -412,6 +412,19 @@ class VocabularyDb {
         where: 'id = ?', whereArgs: [w.id]);
   }
 
+  /// Take words back out of the Leitner — but only while they are still
+  /// in the unreviewed entry box (0). Words with real progress (boxes
+  /// 1..5) are never touched, so an accidental "add lesson/book" can be
+  /// undone without losing any study history.
+  Future<void> unenrollNew(List<int> ids) async {
+    if (ids.isEmpty) return;
+    final ph = List.filled(ids.length, '?').join(',');
+    await _db!.rawUpdate(
+        'UPDATE words SET box = -1, next_review = NULL '
+        'WHERE box = 0 AND id IN ($ph)',
+        ids);
+  }
+
   Future<List<Map<String, dynamic>>> backupRows() async =>
       await _db!.query('words', orderBy: 'id');
 
