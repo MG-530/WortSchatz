@@ -199,21 +199,29 @@ class VocabularyDb {
     ];
   }
 
-  /// Noun plurals (seeded from assets, static data — reseed-if-empty is
-  /// always safe). Same pattern as conjugations: works on old DBs too.
+  /// Noun plurals (seeded from assets, static data — reseed when the
+  /// bundled count changes so updates reach old DBs). Same pattern as
+  /// conjugations and examples.
   Future<void> _ensurePlurals() async {
     await _db!.execute(
         'CREATE TABLE IF NOT EXISTS plurals(german TEXT PRIMARY KEY, plural TEXT)');
-    final count = Sqflite.firstIntValue(
+    final prefs = await SharedPreferences.getInstance();
+    final wantCached = prefs.getInt('pluralsAssetCount') ?? -1;
+    final have = Sqflite.firstIntValue(
             await _db!.rawQuery('SELECT COUNT(*) FROM plurals')) ??
         0;
-    if (count > 0) return;
+    if (wantCached != -1 && have == wantCached) return;
     final pmap = jsonDecode(await rootBundle.loadString('assets/plurals.json'));
-    final batch = _db!.batch();
-    (pmap as Map<String, dynamic>).forEach((german, plural) {
-      batch.insert('plurals', {'german': german, 'plural': plural as String});
-    });
-    await batch.commit(noResult: true);
+    final want = (pmap as Map<String, dynamic>).length;
+    if (have != want) {
+      await _db!.execute('DELETE FROM plurals');
+      final batch = _db!.batch();
+      pmap.forEach((german, plural) {
+        batch.insert('plurals', {'german': german, 'plural': plural as String});
+      });
+      await batch.commit(noResult: true);
+    }
+    await prefs.setInt('pluralsAssetCount', want);
   }
 
   /// Flip the difficult marker of a word (1 - 0, NULL-safe).
@@ -249,36 +257,44 @@ class VocabularyDb {
     return {for (final r in rows) r['german'] as String: r['plural'] as String};
   }
 
-  /// Verb conjugation tables (seeded from assets, no user data inside so a
-  /// reseed-if-empty is always safe). Works on pre-existing databases too
-  /// — no schema version bump needed for the words table.
+  /// Verb conjugation tables (seeded from assets, no user data inside).
+  /// Reseeds when the bundled verb count changes so B1 tables reach
+  /// pre-existing databases too.
   Future<void> _ensureConjugations() async {
     await _db!.execute(
         'CREATE TABLE IF NOT EXISTS conjugations(verb TEXT PRIMARY KEY, url TEXT, data TEXT)');
     await _db!.execute(
         'CREATE TABLE IF NOT EXISTS conj_aliases(word TEXT PRIMARY KEY, verb TEXT)');
-    final count = Sqflite.firstIntValue(
+    final prefs = await SharedPreferences.getInstance();
+    final wantCached = prefs.getInt('conjugationsAssetCount') ?? -1;
+    final have = Sqflite.firstIntValue(
             await _db!.rawQuery('SELECT COUNT(*) FROM conjugations')) ??
         0;
-    if (count > 0) return;
+    if (wantCached != -1 && have == wantCached) return;
     final cmap =
         jsonDecode(await rootBundle.loadString('assets/conjugations.json'))
             as Map<String, dynamic>;
-    final batch = _db!.batch();
-    cmap.forEach((verb, v) {
-      if (verb == '_aliases') return;
-      final m = v as Map<String, dynamic>;
-      batch.insert('conjugations', {
-        'verb': verb,
-        'url': m['url'] ?? '',
-        'data': jsonEncode(m['moods'] ?? []),
+    final want = cmap.keys.where((k) => k != '_aliases').length;
+    if (have != want) {
+      await _db!.execute('DELETE FROM conjugations');
+      await _db!.execute('DELETE FROM conj_aliases');
+      final batch = _db!.batch();
+      cmap.forEach((verb, v) {
+        if (verb == '_aliases') return;
+        final m = v as Map<String, dynamic>;
+        batch.insert('conjugations', {
+          'verb': verb,
+          'url': m['url'] ?? '',
+          'data': jsonEncode(m['moods'] ?? []),
+        });
       });
-    });
-    final aliases = cmap['_aliases'] as Map<String, dynamic>? ?? {};
-    aliases.forEach((word, verb) {
-      batch.insert('conj_aliases', {'word': word, 'verb': verb as String});
-    });
-    await batch.commit(noResult: true);
+      final aliases = cmap['_aliases'] as Map<String, dynamic>? ?? {};
+      aliases.forEach((word, verb) {
+        batch.insert('conj_aliases', {'word': word, 'verb': verb as String});
+      });
+      await batch.commit(noResult: true);
+    }
+    await prefs.setInt('conjugationsAssetCount', want);
   }
 
   /// Conjugation tables for a German word, or null when the word has none.
