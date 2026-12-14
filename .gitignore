@@ -49,3 +49,4 @@ app.*.map.json
 
 # Sentry native crash reports (local only)
 .sentry-native/
+__pycache__/
