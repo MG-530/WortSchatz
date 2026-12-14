@@ -1,6 +1,6 @@
 name: starten_wir_a1
 
-description: Persian-first German vocabulary trainer for Starten Wir A1.
+description: Persian-first German vocabulary trainer for Starten Wir A1–B1.
 publish_to: 'none'
 version: 1.0.1+3
 
@@ -45,6 +45,7 @@ flutter:
     - assets/logo.png
     - assets/starten_wir_a1_cover.jpg
     - assets/starten_wir_a2_cover.jpg
+    - assets/starten_wir_b1_cover.jpg
 
 flutter_launcher_icons:
   android: true

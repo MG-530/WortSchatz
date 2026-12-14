@@ -12,7 +12,7 @@ class VocabularyDb {
   static final instance = VocabularyDb._();
   Database? _db;
 
-  /// Single source of truth: merged vocabulary (A1 + A2).
+  /// Single source of truth: merged vocabulary (A1 + A2 + B1).
   /// Fresh installs get all words with box=0 (Leitner starts empty).
   /// Stale DBs (e.g. old 1711-word build) are reseeded while keeping
   /// the user's Leitner progress (matched by german word).

@@ -174,7 +174,8 @@ class _SettingsState extends State<SettingsPage> {
                   decoration: const InputDecoration(labelText: 'سطح'),
                   items: const [
                     DropdownMenuItem(value: 'A1', child: Text('A1')),
-                    DropdownMenuItem(value: 'A2', child: Text('A2'))
+                    DropdownMenuItem(value: 'A2', child: Text('A2')),
+                    DropdownMenuItem(value: 'B1', child: Text('B1'))
                   ],
                   onChanged: (v) {
                     if (v != null) {

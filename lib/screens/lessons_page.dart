@@ -34,7 +34,7 @@ class _LessonsState extends State<LessonsPage> {
 
   /// Only levels with bundled content can be selected. B1/B2 are shown
   /// disabled ("به‌زودی") so users can't switch to an empty level.
-  static const availableLevels = ['A1', 'A2'];
+  static const availableLevels = ['A1', 'A2', 'B1'];
 
   Future<void> changeLevel(String v) async {
     if (!availableLevels.contains(v)) {
@@ -158,9 +158,11 @@ class _LessonsState extends State<LessonsPage> {
   /// Kept as a safety net for any unmigrated row.
   int displayNum(int l) => l > 100 ? l - 100 : l;
 
-  String get coverAsset => level == 'A2'
-      ? 'assets/starten_wir_a2_cover.jpg'
-      : 'assets/starten_wir_a1_cover.jpg';
+  String get coverAsset => switch (level) {
+        'A2' => 'assets/starten_wir_a2_cover.jpg',
+        'B1' => 'assets/starten_wir_b1_cover.jpg',
+        _ => 'assets/starten_wir_a1_cover.jpg',
+      };
 
   Widget bookHeader() => Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
@@ -205,8 +207,7 @@ class _LessonsState extends State<LessonsPage> {
               items: const [
                 DropdownMenuItem(value: 'A1', child: Text('A1 — فعال')),
                 DropdownMenuItem(value: 'A2', child: Text('A2 — فعال')),
-                DropdownMenuItem(
-                    value: 'B1', enabled: false, child: Text('B1 — به‌زودی')),
+                DropdownMenuItem(value: 'B1', child: Text('B1 — فعال')),
                 DropdownMenuItem(
                     value: 'B2', enabled: false, child: Text('B2 — به‌زودی'))
               ],

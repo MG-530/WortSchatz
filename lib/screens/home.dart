@@ -169,7 +169,7 @@ class _DashboardState extends State<Dashboard> {
   /// Persisting routes through AppSettings, so the revision bump
   /// rebuilds every tab and the result is visible immediately.
   Future<void> _changeLevel() async {
-    const levels = ['A1', 'A2'];
+    const levels = ['A1', 'A2', 'B1'];
     final picked = await showDialog<String>(
         context: context,
         builder: (d) =>

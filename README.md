@@ -4,12 +4,12 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
 A Persian-first German vocabulary trainer built with Flutter, based on the
-*Starten Wir* A1/A2 coursebooks. Learn words lesson by lesson, lock them in
+*Starten Wir* A1/A2/B1 coursebooks. Learn words lesson by lesson, lock them in
 with a Leitner spaced-repetition system, and keep a daily study streak.
 
 ## Features
 
-- **Lessons (A1/A2)** — browse 12 lessons per level with book covers, add a
+- **Lessons (A1/A2/B1)** — browse 12 lessons per level with book covers, add a
   single lesson or the whole book to Leitner
 - **Leitner SRS** — boxes 0–5 with scheduled reviews (`0→1d→2d→4d→7d→14d`);
   words enter only through explicit *add* actions, never implicitly
@@ -33,12 +33,13 @@ with a Leitner spaced-repetition system, and keep a daily study streak.
 
 ## Data
 
-Vocabulary is bundled as JSON assets, cross-checked against
-dic.b-amooz.com (2637 entries: corrected word types, articles, genders):
+Vocabulary is bundled as JSON assets. A1/A2 metadata was cross-checked
+against dic.b-amooz.com (2637 entries: corrected word types, articles,
+genders); B1 adds 2273 words in the same schema:
 
 | Asset | Content |
 |---|---|
-| `assets/vocab_merged.json` | Words (german, article, gender, type, level, lessons, …) |
+| `assets/vocab_merged.json` | 5585 words — 1711 A1 + 1601 A2 + 2273 B1 |
 | `assets/conjugations.json` | 351 verb tables + aliases |
 | `assets/plurals.json` | 906 noun plurals |
 

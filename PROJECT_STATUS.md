@@ -2,9 +2,9 @@
 
 ## Completed
 
-The source package contains a Persian RTL Flutter interface, local SQLite initialization and persistence, one-by-one learning cards, Leitner review scheduling, vocabulary search, German text-to-speech, source-aware vocabulary metadata, and gender/type color coding. The bundled asset contains 2,637 vocabulary records (1,711 A1 + 926 A2) from the supplied files and the 12 Starten Wir A1 lesson pages.
+The source package contains a Persian RTL Flutter interface, local SQLite initialization and persistence, one-by-one learning cards, Leitner review scheduling, vocabulary search, German text-to-speech, source-aware vocabulary metadata, and gender/type color coding. The bundled asset contains 5,585 vocabulary records (1,711 A1 + 1,601 A2 + 2,273 B1) from the supplied files and the 12 Starten Wir lesson pages per level.
 
-The data integrity validation passed: all 2,637 records have unique normalized keys, a German display value, and lesson metadata. The Flutter source contains the SQLite schema, TTS configuration, review logic, and all required gender colors.
+The data integrity validation passed: all 5,585 records have a German display value and lesson metadata.
 
 ### Streak Feature
 Added streak tracking system:

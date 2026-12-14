@@ -15,7 +15,7 @@ class StatsPage extends StatefulWidget {
 
 class _StatsPageState extends State<StatsPage> {
   int total = 0, correct = 0, todayTotal = 0, todayCorrect = 0;
-  Map<String, int> a1 = {}, a2 = {};
+  Map<String, int> a1 = {}, a2 = {}, b1 = {};
   List<StreakDay> month = [];
   int currentStreak = 0, longestStreak = 0;
   bool loaded = false;
@@ -30,6 +30,7 @@ class _StatsPageState extends State<StatsPage> {
     final ans = await StreakService.answerStats();
     final s1 = await VocabularyDb.instance.stats(level: 'A1');
     final s2 = await VocabularyDb.instance.stats(level: 'A2');
+    final s3 = await VocabularyDb.instance.stats(level: 'B1');
     final days = await StreakService.getDays(30);
     final sd = await StreakService.getStreak();
     if (!mounted) return;
@@ -40,6 +41,7 @@ class _StatsPageState extends State<StatsPage> {
       todayCorrect = ans.todayCorrect;
       a1 = s1;
       a2 = s2;
+      b1 = s3;
       month = days;
       currentStreak = sd.currentStreak;
       longestStreak = sd.longestStreak;
@@ -129,6 +131,8 @@ class _StatsPageState extends State<StatsPage> {
                       levelCard('A1', a1, Colors.blue),
                       const SizedBox(height: 8),
                       levelCard('A2', a2, Colors.green),
+                      const SizedBox(height: 8),
+                      levelCard('B1', b1, Colors.orange),
                     ])),
                 Header('سی روز اخیر', subtitle: '$monthTotal واژه در ۳۰ روز'),
                 SizedBox(
