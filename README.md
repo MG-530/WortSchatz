@@ -19,7 +19,7 @@ with a Leitner spaced-repetition system, and keep a daily study streak.
   lesson, with animated verdicts
 - **Writing & translation practice** — listen-and-type, scrambled letters,
   timed translation with auto-advance
-- **Verb conjugations** — 351 full tables (mood × tense × pronoun,
+- **Verb conjugations** — 690 full tables (mood × tense × pronoun,
   irregular forms highlighted), opened from any word
 - **Pronunciation** — offline TTS with an optional article toggle
   (*der Apfel* vs *Apfel*), online voice fallback, autoplay in lessons
@@ -35,12 +35,14 @@ with a Leitner spaced-repetition system, and keep a daily study streak.
 
 Vocabulary is bundled as JSON assets. A1/A2 metadata was cross-checked
 against dic.b-amooz.com (2637 entries: corrected word types, articles,
-genders); B1 adds 2273 words in the same schema:
+genders); B1 adds 2273 words in the same schema. Examples and B1 verb
+tables are scraped from the same site by `tools/scrape_b1_*.py`:
 
 | Asset | Content |
 |---|---|
 | `assets/vocab_merged.json` | 5585 words — 1711 A1 + 1601 A2 + 2273 B1 |
-| `assets/conjugations.json` | 351 verb tables + aliases |
+| `assets/conjugations.json` | 690 verb tables + aliases |
+| `assets/examples.json` | 3697 words with German/Persian sentences |
 | `assets/plurals.json` | 906 noun plurals |
 
 On boot the database is seeded from these assets; existing installs get
@@ -94,6 +96,10 @@ lib/
     words_page.dart         searchable word list + detail sheet
     settings_page.dart      level, audio, reminder, goal, backup, resets
   widgets/                  header, stat cards, streak chart
+tools/
+  bamooz.py                 shared cached/throttled HTTP helpers
+  scrape_b1_conjugations.py B1 verb tables -> conjugations.json
+  scrape_b1_examples.py     B1 sentences -> examples.json
 ```
 
 ## Screenshots

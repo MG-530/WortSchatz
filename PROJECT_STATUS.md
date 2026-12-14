@@ -4,7 +4,7 @@
 
 The source package contains a Persian RTL Flutter interface, local SQLite initialization and persistence, one-by-one learning cards, Leitner review scheduling, vocabulary search, German text-to-speech, source-aware vocabulary metadata, and gender/type color coding. The bundled asset contains 5,585 vocabulary records (1,711 A1 + 1,601 A2 + 2,273 B1) from the supplied files and the 12 Starten Wir lesson pages per level.
 
-The data integrity validation passed: all 5,585 records have a German display value and lesson metadata.
+The data integrity validation passed: all 5,585 records have a German display value and lesson metadata. B1 verb tables and example sentences were scraped from dic.b-amooz.com with the scripts in `tools/`; the assets now hold 690 conjugation tables and 3,697 words with example sentences.
 
 ### Streak Feature
 Added streak tracking system:
