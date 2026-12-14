@@ -42,8 +42,8 @@ tables are scraped from the same site by `tools/scrape_b1_*.py`:
 |---|---|
 | `assets/vocab_merged.json` | 5585 words — 1711 A1 + 1601 A2 + 2273 B1 |
 | `assets/conjugations.json` | 690 verb tables + aliases |
-| `assets/examples.json` | 3697 words with German/Persian sentences |
-| `assets/plurals.json` | 906 noun plurals |
+| `assets/examples.json` | 3782 words with German/Persian sentences |
+| `assets/plurals.json` | 1709 noun plurals |
 
 On boot the database is seeded from these assets; existing installs get
 non-destructive metadata backfills (Leitner progress is never wiped).
@@ -100,6 +100,7 @@ tools/
   bamooz.py                 shared cached/throttled HTTP helpers
   scrape_b1_conjugations.py B1 verb tables -> conjugations.json
   scrape_b1_examples.py     B1 sentences -> examples.json
+  scrape_b1_plurals.py      B1 noun plurals -> plurals.json
 ```
 
 ## Screenshots
