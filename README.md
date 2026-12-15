@@ -7,6 +7,19 @@ A Persian-first German vocabulary trainer built with Flutter, based on the
 *Starten Wir* A1/A2/B1 coursebooks. Learn words lesson by lesson, lock them in
 with a Leitner spaced-repetition system, and keep a daily study streak.
 
+## Download
+
+Ready-to-install Android builds are attached to every
+[release](https://github.com/MG-530/WortSchatz/releases/latest) as individual
+APK files — no zip archive to unpack.
+
+| File | Target |
+| --- | --- |
+| `wortschatz-<version>-arm64-v8a.apk` | 64-bit phones — recommended |
+| `wortschatz-<version>-armeabi-v7a.apk` | older 32-bit phones |
+| `wortschatz-<version>-x86_64.apk` | Android emulators |
+| `wortschatz-<version>.aab` | Google Play upload |
+
 ## Features
 
 - **Lessons (A1/A2/B1)** — browse 12 lessons per level with book covers, add a

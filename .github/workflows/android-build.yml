@@ -158,3 +158,45 @@ jobs:
           kill $(cat /tmp/mon.pid) 2>/dev/null || true
           tail -50 /tmp/mon.log
           dmesg 2>/dev/null | grep -iE "oom|killed process" | tail -5 || true
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [apk, appbundle]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          path: dist
+
+      - name: Rename assets
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          mkdir -p out
+          for f in dist/wortschatz-apk/*.apk; do
+            abi="$(basename "$f" | sed -E 's/^app-(.*)-release\.apk$/\1/')"
+            cp "$f" "out/wortschatz-${version}-${abi}.apk"
+          done
+          cp dist/wortschatz-aab/app-release.aab "out/wortschatz-${version}.aab"
+          sed "s/VERSION/${version}/g" .github/release-notes.md > notes.md
+          ls -l out
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          version="${tag#v}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" out/* --clobber
+            gh release edit "$tag" --notes-file notes.md
+          else
+            gh release create "$tag" out/* --verify-tag \
+              --title "WortSchatz $version" \
+              --notes-file notes.md
+          fi
