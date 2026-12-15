@@ -1,0 +1,36 @@
+// GitHub runners regularly get HTTP 429 from repo.maven.apache.org while
+// resolving Kotlin/Gradle plugin artifacts. Aliyun hosts Maven mirrors that
+// stay reachable; put them ahead of the default repositories for the root
+// project and Flutter's included `tools/gradle` build.
+//
+// CI copies this file to ~/.gradle/init.d/ so Gradle applies it
+// automatically. It is not required for local builds.
+
+def googleMirror = 'https://maven.aliyun.com/repository/google'
+def centralMirror = 'https://maven.aliyun.com/repository/central'
+def pluginMirror = 'https://maven.aliyun.com/repository/gradle-plugin'
+
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url pluginMirror }
+        maven { url googleMirror }
+        maven { url centralMirror }
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+    settings.dependencyResolutionManagement.repositories {
+        maven { url googleMirror }
+        maven { url centralMirror }
+        google()
+        mavenCentral()
+    }
+}
+
+allprojects {
+    buildscript.repositories {
+        maven { url pluginMirror }
+        maven { url googleMirror }
+        maven { url centralMirror }
+    }
+}

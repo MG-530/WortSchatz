@@ -29,6 +29,11 @@ jobs:
       - run: flutter analyze
       - run: flutter test
 
+      - name: Add Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp android/maven-mirror.init.gradle ~/.gradle/init.d/
+
       - name: Set up release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -58,7 +63,14 @@ jobs:
             echo "Release signing enabled."
           fi
 
-      - run: flutter build apk --release --split-per-abi
+      - name: Build release APKs
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build apk --release --split-per-abi; then exit 0; fi
+            echo "::warning::APK build failed (attempt $attempt); retrying in $((attempt * 45))s"
+            sleep $((attempt * 45))
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v5
         with:
@@ -93,6 +105,11 @@ jobs:
 
       - run: flutter pub get
 
+      - name: Add Maven Central mirror
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp android/maven-mirror.init.gradle ~/.gradle/init.d/
+
       - name: Set up release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -121,7 +138,14 @@ jobs:
             echo "Release signing enabled."
           fi
 
-      - run: flutter build appbundle --release
+      - name: Build release app bundle
+        run: |
+          for attempt in 1 2 3; do
+            if flutter build appbundle --release; then exit 0; fi
+            echo "::warning::AAB build failed (attempt $attempt); retrying in $((attempt * 45))s"
+            sleep $((attempt * 45))
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v5
         with:
