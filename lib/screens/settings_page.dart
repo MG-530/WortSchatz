@@ -88,8 +88,7 @@ class _SettingsState extends State<SettingsPage> {
             'level': level,
             'words': rows
           }))),
-          type: FileType.custom,
-          allowedExtensions: ['json']);
+          mimeType: 'application/json');
       if (uri == null) return;
       setState(() => message = 'بکاپ ذخیره شد');
     } catch (e) {
