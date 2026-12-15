@@ -2,7 +2,7 @@ name: starten_wir_a1
 
 description: Persian-first German vocabulary trainer for Starten Wir A1–B1.
 publish_to: 'none'
-version: 1.1.0+4
+version: 1.1.1+5
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -17,7 +17,7 @@ dependencies:
   sqflite_common_ffi: ^2.4.0
   path: ^1.9.0
   flutter_tts: ^4.0.2
-  file_picker: ^13.1.0
+  file_picker: ^13.6.3
   intl: ^0.20.3
   google_fonts: ^6.2.1
   shared_preferences: ^2.3.2
