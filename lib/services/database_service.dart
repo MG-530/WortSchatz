@@ -12,6 +12,12 @@ class VocabularyDb {
   static final instance = VocabularyDb._();
   Database? _db;
 
+  /// Version of the bundled data assets (vocab_merged, examples, plurals,
+  /// conjugations). Bump this whenever any of them changes: the fast paths
+  /// only compare the DB against prefs, so without a bump an existing
+  /// install would never load the new asset.
+  static const int assetsVersion = 2;
+
   /// Single source of truth: merged vocabulary (A1 + A2 + B1).
   /// Fresh installs get all words with box=0 (Leitner starts empty).
   /// Stale DBs (e.g. old 1711-word build) are reseeded while keeping
@@ -59,11 +65,13 @@ class VocabularyDb {
     // 1.2MB asset load and all per-row writes (this used to cost seconds
     // on every single launch).
     final metaDone = prefs.getInt('vocabMetaVersion') ?? 0;
+    final assetsStale = (prefs.getInt('assetsVersion') ?? 0) != assetsVersion;
     final words = <Map<String, dynamic>>[];
     var fresh = false;
     var appendOnly = false;
     if (count != (prefs.getInt('vocabAssetCount') ?? -1) ||
-        metaDone < metaVersion) {
+        metaDone < metaVersion ||
+        assetsStale) {
       final raw =
           jsonDecode(await rootBundle.loadString('assets/vocab_merged.json'))
               as List;
@@ -150,6 +158,7 @@ class VocabularyDb {
     await _ensureConjugations();
     await _ensurePlurals();
     await _ensureExamples();
+    await prefs.setInt('assetsVersion', assetsVersion);
   }
 
   /// Example sentences (seeded from assets, static data). Reseeds when
@@ -160,10 +169,11 @@ class VocabularyDb {
         'CREATE TABLE IF NOT EXISTS examples(german TEXT, idx INTEGER, de TEXT, fa TEXT, PRIMARY KEY (german, idx))');
     final prefs = await SharedPreferences.getInstance();
     final wantCached = prefs.getInt('examplesAssetCount') ?? -1;
+    final stale = (prefs.getInt('assetsVersion') ?? 0) != assetsVersion;
     final haveWords = Sqflite.firstIntValue(await _db!
             .rawQuery('SELECT COUNT(DISTINCT german) FROM examples')) ??
         0;
-    if (wantCached != -1 && haveWords == wantCached) return;
+    if (!stale && wantCached != -1 && haveWords == wantCached) return;
     final emap =
         jsonDecode(await rootBundle.loadString('assets/examples.json'));
     final want = (emap as Map<String, dynamic>).length;
@@ -207,10 +217,11 @@ class VocabularyDb {
         'CREATE TABLE IF NOT EXISTS plurals(german TEXT PRIMARY KEY, plural TEXT)');
     final prefs = await SharedPreferences.getInstance();
     final wantCached = prefs.getInt('pluralsAssetCount') ?? -1;
+    final stale = (prefs.getInt('assetsVersion') ?? 0) != assetsVersion;
     final have = Sqflite.firstIntValue(
             await _db!.rawQuery('SELECT COUNT(*) FROM plurals')) ??
         0;
-    if (wantCached != -1 && have == wantCached) return;
+    if (!stale && wantCached != -1 && have == wantCached) return;
     final pmap = jsonDecode(await rootBundle.loadString('assets/plurals.json'));
     final want = (pmap as Map<String, dynamic>).length;
     if (have != want) {
@@ -267,10 +278,11 @@ class VocabularyDb {
         'CREATE TABLE IF NOT EXISTS conj_aliases(word TEXT PRIMARY KEY, verb TEXT)');
     final prefs = await SharedPreferences.getInstance();
     final wantCached = prefs.getInt('conjugationsAssetCount') ?? -1;
+    final stale = (prefs.getInt('assetsVersion') ?? 0) != assetsVersion;
     final have = Sqflite.firstIntValue(
             await _db!.rawQuery('SELECT COUNT(*) FROM conjugations')) ??
         0;
-    if (wantCached != -1 && have == wantCached) return;
+    if (!stale && wantCached != -1 && have == wantCached) return;
     final cmap =
         jsonDecode(await rootBundle.loadString('assets/conjugations.json'))
             as Map<String, dynamic>;
